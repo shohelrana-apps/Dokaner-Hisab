@@ -124,8 +124,8 @@ const firebaseConfig = {
   window.claude={use:async n=>{if(n=='downloads')return downloads;const u=await ready;return n=='db'?db:{id:async()=>u.uid}}};
   window.userBox=()=>{const u=auth.currentUser;if(!u)return '';
     const t=x=>x?new Date(x).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}):'—';
-    const rows=[['নাম',u.displayName||'—'],['Gmail',u.email||'—'],['ইমেইল যাচাই',u.emailVerified?'হ্যাঁ ✅':'না'],['ফোন',u.phoneNumber||'দেওয়া নেই'],['অ্যাকাউন্ট তৈরি (এই অ্যাপে)',t(u.metadata.creationTime)],['শেষ লগইন',t(u.metadata.lastSignInTime)],['ইউজার আইডি',u.uid]];
-    return '<div class="card"><h3>🔐 Gmail অ্যাকাউন্ট</h3>'+(u.photoURL?'<img src="'+esc(u.photoURL)+'" referrerpolicy="no-referrer" alt="" style="width:72px;height:72px;border-radius:50%;display:block;margin:0 auto 8px">':'')+rows.map(r=>'<div class="item"><span class="mu">'+r[0]+'</span><b style="text-align:right;word-break:break-all">'+esc(r[1])+'</b></div>').join('')+'<button class="d" style="margin-top:10px;width:100%" onclick="logout()">লগআউট</button></div>'};
+    const rows=[['ইমেইল যাচাই',u.emailVerified?'হ্যাঁ ✅':'না'],['ফোন',u.phoneNumber||'দেওয়া নেই'],['অ্যাকাউন্ট তৈরি (এই অ্যাপে)',t(u.metadata.creationTime)],['শেষ লগইন',t(u.metadata.lastSignInTime)],['ইউজার আইডি',u.uid]];
+    return '<details class="card"><summary style="cursor:pointer;word-break:break-all"><b>🔐 '+esc(u.displayName||'—')+'</b><br><span class="mu">'+esc(u.email||'—')+'</span></summary>'+(u.photoURL?'<img src="'+esc(u.photoURL)+'" referrerpolicy="no-referrer" alt="" style="width:72px;height:72px;border-radius:50%;display:block;margin:10px auto">':'')+rows.map(r=>'<div class="item"><span class="mu">'+r[0]+'</span><b style="text-align:right;word-break:break-all">'+esc(r[1])+'</b></div>').join('')+'<button class="d" style="margin-top:10px;width:100%" onclick="logout()">লগআউট</button></details>'};
   window.logout=async()=>{
     clearTimeout(sy.tm);await push();
     if(sy.st!='ok'||sy.busy)return alert_('ব্যাকআপ এখনও শেষ হয়নি। ইন্টারনেট চালু রেখে একটু পরে চেষ্টা করুন।');
