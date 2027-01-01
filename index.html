@@ -124,7 +124,7 @@ const firebaseConfig = {
   window.claude={use:async n=>{if(n=='downloads')return downloads;const u=await ready;return n=='db'?db:{id:async()=>u.uid}}};
   window.userBox=()=>{const u=auth.currentUser;if(!u)return '';
     const t=x=>x?new Date(x).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}):'—';
-    const rows=[['ইমেইল যাচাই',u.emailVerified?'হ্যাঁ ✅':'না'],['ফোন',u.phoneNumber||'দেওয়া নেই'],['অ্যাকাউন্ট তৈরি (এই অ্যাপে)',t(u.metadata.creationTime)],['শেষ লগইন',t(u.metadata.lastSignInTime)],['ইউজার আইডি',u.uid]];
+    const rows=[['ইমেইল যাচাই',u.emailVerified?'হ্যাঁ ✅':'না'],['ফোন',u.phoneNumber||'দেওয়া নেই'],['অ্যাকাউন্ট তৈরি (এই অ্যাপে)',t(u.metadata.creationTime)],['শেষ লগইন',t(u.metadata.lastSignInTime)],['শেষবার অ্যাপ খোলা',t(performance.timeOrigin)],['ইউজার আইডি',u.uid]];
     return '<details class="card"><summary style="cursor:pointer;word-break:break-all"><b>🔐 '+esc(u.displayName||'—')+'</b><br><span class="mu">'+esc(u.email||'—')+'</span></summary>'+(u.photoURL?'<img src="'+esc(u.photoURL)+'" referrerpolicy="no-referrer" alt="" style="width:72px;height:72px;border-radius:50%;display:block;margin:10px auto">':'')+rows.map(r=>'<div class="item"><span class="mu">'+r[0]+'</span><b style="text-align:right;word-break:break-all">'+esc(r[1])+'</b></div>').join('')+'<button class="d" style="margin-top:10px;width:100%" onclick="logout()">লগআউট</button></details>'};
   window.logout=async()=>{
     clearTimeout(sy.tm);await push();
@@ -488,5 +488,25 @@ function key(x){const e=$('#ex');if(x=='C')e.value='';else if(x=='⌫')e.value=e
 render();initSync();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>
+// নোটিফিকেশন: ফোনে দেখানো ও দেখা হলে মুছে ফেলা
+(()=>{
+const all=alerts,key=k=>k+'_'+(localStorage.getItem('hu_uid')||''),get=k=>{try{return JSON.parse(localStorage.getItem(key(k)))||[]}catch(e){return[]}},put=(k,v)=>localStorage.setItem(key(k),JSON.stringify(v.slice(-500)));
+alerts=()=>{const d=get('hu_dis');return all().filter(x=>!d.includes(x.t))};
+window.delN=i=>{const a=alerts();put('hu_dis',get('hu_dis').concat((i<0?a:[a[i]]).map(x=>x.t)));render();notifM()};
+const can=()=>'Notification' in window&&'serviceWorker' in navigator;
+async function send(){
+  if(!can()||Notification.permission!='granted'||!localStorage.getItem('hu_uid'))return;
+  const sent=get('hu_sent'),fresh=alerts().filter(x=>!sent.includes(x.t));if(!fresh.length)return;
+  put('hu_sent',sent.concat(fresh.map(x=>x.t)));
+  const r=await navigator.serviceWorker.ready;
+  fresh.slice(0,5).forEach(x=>r.showNotification('দোকানের হিসাব',{body:x.i+' '+x.t,icon:'icon-192.png',tag:x.t}));
+}
+window.askN=async()=>{const p=await Notification.requestPermission();if(p=='granted')send();else alert_('নোটিফিকেশন চালু হয়নি। ফোনের Settings থেকে অনুমতি দিন।');notifM()};
+notifM=()=>{const a=alerts();modal('<h3>🔔 গুরুত্বপূর্ণ তথ্য</h3>'+(can()&&Notification.permission!='granted'?'<button class="p" style="width:100%" onclick="askN()">ফোনে নোটিফিকেশন চালু করুন</button>':'')+(a.length?a.map((x,i)=>'<div class="item" onclick="go(\''+x.g+'\')" style="cursor:pointer"><span>'+x.i+' '+esc(x.t)+'</span><button class="d" onclick="event.stopPropagation();delN('+i+')">🗑️</button></div>').join('')+'<button class="d" style="width:100%;margin-top:10px" onclick="delN(-1)">সব দেখেছি, মুছুন</button>':'<p class="mu">এখন কোনো নতুন বিষয় নেই ✅</p>'))};
+setInterval(send,30000);setTimeout(send,5000);document.addEventListener('visibilitychange',send);
+render();
+})();
+</script>
 </body>
 </html>
